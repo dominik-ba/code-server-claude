@@ -4,6 +4,11 @@ name: CI
 # Fork PRs run with a read-only token and no secrets. Keep it that way: never
 # switch this workflow to pull_request_target and never log in to a registry here.
 # Publishing happens only in build-image.yml on main.
+#
+# The lint and build jobs only run when something that can affect the image changed
+# (see the `changes` job). They are skipped instead of not triggered, because the
+# ruleset on main requires them: a skipped job counts as passed, a workflow that is
+# not triggered at all would leave the required checks pending forever.
 
 on:
   pull_request:
@@ -15,8 +20,43 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Detect image changes
+    runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.diff.outputs.image }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Compare with the base
+        id: diff
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # A new branch or a force-push has no usable base: build to be safe.
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo "No base commit to compare with; building."
+            echo "image=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          changed=$(git diff --name-only "$BASE"...HEAD)
+          echo "Changed files:"
+          echo "$changed"
+          if echo "$changed" | grep -qE '^(image/|\.hadolint\.yaml$|\.github/workflows/ci\.yml$)'; then
+            echo "image=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No image-related changes; lint and build are skipped."
+            echo "image=false" >> "$GITHUB_OUTPUT"
+          fi
+
   lint:
     name: Lint Dockerfile
+    needs: changes
+    if: needs.changes.outputs.image == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -32,6 +72,8 @@ jobs:
 
   build:
     name: Build & smoke test
+    needs: changes
+    if: needs.changes.outputs.image == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

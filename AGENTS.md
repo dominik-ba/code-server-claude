@@ -26,7 +26,7 @@ storage, RBAC, ingress) belong in the deploying Helm chart or manifests, not in 
   `usr/local/share/code-server-claude/remote-control-hint.sh` is sourced from
   `/etc/bash.bashrc` and `/etc/zsh/zshrc` and tells new interactive shells how to attach.
 - `.hadolint.yaml`: hadolint settings (apt version pinning ignored on purpose).
-- `.github/workflows/ci.yml`: PR and main tests (hadolint, amd64 + arm64 build, amd64 smoke test).
+- `.github/workflows/ci.yml`: PR and main tests (hadolint, amd64 + arm64 build, amd64 smoke test); lint and build are skipped (not untriggered, the ruleset requires them) when a change touches nothing under `image/`, `.hadolint.yaml` or the workflow.
 - `.github/workflows/build-image.yml`: the only publisher (main and manual runs). After the
   push, its `release` job creates a GitHub release tagged with the image version, with notes
   from `.github/scripts/release-notes.sh`; Renovate shows them in deploying repositories.
