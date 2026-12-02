@@ -4,12 +4,23 @@ name: CI
 # Fork PRs run with a read-only token and no secrets. Keep it that way: never
 # switch this workflow to pull_request_target and never log in to a registry here.
 # Publishing happens only in build-image.yml on main.
+#
+# Only changes that can affect the image start it (allowlist): documentation,
+# Renovate config and the other workflows do not need a multi-arch build.
 
 on:
   pull_request:
+    paths:
+      - 'image/**'
+      - '.hadolint.yaml'
+      - '.github/workflows/ci.yml'
   push:
     branches:
       - main
+    paths:
+      - 'image/**'
+      - '.hadolint.yaml'
+      - '.github/workflows/ci.yml'
 
 permissions:
   contents: read
