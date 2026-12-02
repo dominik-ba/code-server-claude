@@ -150,7 +150,7 @@ code-server starts. Mounting your own `/entrypoint.d` replaces it.
 
 | Workflow | Trigger | Purpose |
 |---|---|---|
-| [CI](.github/workflows/ci.yml) | PRs and pushes to `main` that change `image/**`, `.hadolint.yaml` or the workflow | hadolint, build for amd64 + arm64, smoke test (tool versions, code-server `/healthz`, login required) |
+| [CI](.github/workflows/ci.yml) | PRs and pushes to `main`; lint and build are skipped when nothing under `image/`, `.hadolint.yaml` or the workflow changed | hadolint, build for amd64 + arm64, smoke test (tool versions, code-server `/healthz`, login required) |
 | [Build and Push Image](.github/workflows/build-image.yml) | Changes to `image/` on `main`, manual | Build and push the multi-arch image to GHCR |
 
 PRs from forks run CI with a read-only token and without secrets; nothing is published from
