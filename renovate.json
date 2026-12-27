@@ -244,6 +244,16 @@
       "matchPackageNames": [
         "helm/helm"
       ],
+      "allowedVersions": "<4.3.0"
+    },
+    {
+      "description": "Auto-merge helm patch/minor updates after a waiting period",
+      "matchDatasources": [
+        "github-releases"
+      ],
+      "matchPackageNames": [
+        "helm/helm"
+      ],
       "matchUpdateTypes": [
         "patch",
         "minor"
@@ -254,8 +264,7 @@
       "labels": [
         "dependencies",
         "helm"
-      ],
-      "allowedVersions": "<4.3.0"
+      ]
     }
   ],
   "customManagers": [
