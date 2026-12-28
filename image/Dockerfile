@@ -32,7 +32,7 @@ RUN curl -fsSLo /usr/local/bin/kubectl "https://dl.k8s.io/release/${KUBECTL_VERS
 
 # gh, yq and helm: pinned, checksum-verified static binaries (the Debian packages lag far behind).
 ARG GH_VERSION=v2.108.0
-ARG YQ_VERSION=v4.54.3
+ARG YQ_VERSION=v4.55.1
 ARG HELM_VERSION=v4.2.4
 WORKDIR /tmp/tools
 RUN gh_dir="gh_${GH_VERSION#v}_linux_${TARGETARCH}" && \
