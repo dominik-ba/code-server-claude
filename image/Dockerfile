@@ -31,7 +31,7 @@ RUN curl -fsSLo /usr/local/bin/kubectl "https://dl.k8s.io/release/${KUBECTL_VERS
     chmod 0755 /usr/local/bin/kubectl
 
 # gh, yq and helm: pinned, checksum-verified static binaries (the Debian packages lag far behind).
-ARG GH_VERSION=v2.103.3
+ARG GH_VERSION=v2.108.0
 ARG YQ_VERSION=v4.54.3
 ARG HELM_VERSION=v4.2.4
 WORKDIR /tmp/tools
